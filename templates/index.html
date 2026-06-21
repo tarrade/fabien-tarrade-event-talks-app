@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub & Tweeter</title>
+    <meta name="description" content="Stay updated with Google Cloud BigQuery release notes and instantly share updates to Twitter/X.">
+    <!-- Google Fonts: Inter and Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i data-lucide="database" class="icon-bq"></i>
+                    </div>
+                    <div>
+                        <h1>BigQuery Release Hub</h1>
+                        <p class="subtitle">Real-time product updates and instant Twitter/X sharing</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-info">
+                    <span id="last-fetched-label">Last updated: Loading...</span>
+                </div>
+                <button id="btn-refresh" class="btn btn-primary" title="Refresh Release Notes">
+                    <i data-lucide="refresh-cw" class="icon-refresh"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            <!-- Left Side: Controls & Feed -->
+            <div class="feed-section">
+                <!-- Search and Filters -->
+                <div class="toolbar">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search release notes (e.g. Gemini, partition, table)..." autocomplete="off">
+                        <button id="clear-search" class="clear-btn" style="display: none;">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="filter-type">Type:</label>
+                            <select id="filter-type">
+                                <option value="all">All Updates</option>
+                                <option value="Feature">Features</option>
+                                <option value="Announcement">Announcements</option>
+                                <option value="Issue">Issues</option>
+                                <option value="Deprecated">Deprecated</option>
+                                <option value="Changed">Changed</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="sort-order">Sort:</label>
+                            <select id="sort-order">
+                                <option value="desc">Newest First</option>
+                                <option value="asc">Oldest First</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats summary -->
+                <div class="results-meta">
+                    <span id="results-count">Showing 0 updates</span>
+                    <div id="active-filters" class="active-filters"></div>
+                </div>
+
+                <!-- Release Notes Container -->
+                <div id="notes-container" class="notes-container">
+                    <!-- Shimmer / Loading State -->
+                    <div class="loading-state">
+                        <div class="shimmer-card"></div>
+                        <div class="shimmer-card"></div>
+                        <div class="shimmer-card"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Tweet Composer -->
+            <aside class="composer-section" id="composer-sidebar">
+                <div class="composer-card">
+                    <div class="composer-header">
+                        <h2>
+                            <i data-lucide="twitter" class="icon-twitter"></i>
+                            Tweet Composer
+                        </h2>
+                        <div class="composer-header-right" style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="composer-status" id="composer-status-badge">No card selected</span>
+                            <button id="btn-close-composer" class="btn-close-composer" title="Close Composer" style="display: none; background: transparent; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0.25rem;">
+                                <i data-lucide="chevron-down" style="width: 20px; height: 20px;"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="composer-empty" class="composer-empty">
+                        <div class="empty-icon-container">
+                            <i data-lucide="arrow-left-right" class="empty-icon"></i>
+                        </div>
+                        <h3>No update selected</h3>
+                        <p>Select any release note card on the left to edit and draft a Tweet about it instantly.</p>
+                    </div>
+
+                    <!-- Composer Form (Hidden by default) -->
+                    <div id="composer-form" class="composer-form" style="display: none;">
+                        <div class="selected-note-preview">
+                            <div class="preview-meta">
+                                <span class="badge" id="preview-badge">Feature</span>
+                                <span class="date" id="preview-date">June 17, 2026</span>
+                            </div>
+                            <p class="preview-text" id="preview-text">Note preview text...</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tweet-textarea">Compose your post:</label>
+                            <div class="textarea-wrapper">
+                                <textarea id="tweet-textarea" rows="6" maxlength="500" placeholder="What's happening?"></textarea>
+                                <div class="char-counter-container">
+                                    <svg class="progress-ring" width="36" height="36">
+                                        <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                        <circle class="progress-ring__circle" stroke="#1d9bf0" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                    </svg>
+                                    <span id="char-count-text">280</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hashtags & Suggestions -->
+                        <div class="form-group">
+                            <label>Quick Add Hashtags:</label>
+                            <div class="hashtag-suggestions">
+                                <button type="button" class="btn btn-tag" data-tag="#BigQuery">#BigQuery</button>
+                                <button type="button" class="btn btn-tag" data-tag="#GoogleCloud">#GoogleCloud</button>
+                                <button type="button" class="btn btn-tag" data-tag="#GCP">#GCP</button>
+                                <button type="button" class="btn btn-tag" data-tag="#DataEngineering">#DataEngineering</button>
+                                <button type="button" class="btn btn-tag" data-tag="#GenerativeAI">#GenerativeAI</button>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="composer-actions">
+                            <button type="button" id="btn-reset-tweet" class="btn btn-secondary">
+                                <i data-lucide="rotate-ccw"></i> Reset Text
+                            </button>
+                            <button type="button" id="btn-submit-tweet" class="btn btn-tweet">
+                                <i data-lucide="send"></i> Share on X / Twitter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Toast Notifications Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <!-- Script file -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
